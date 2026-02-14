@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fantasy Character Creator | Enter the FRealm</title>
+    <meta name="description" content="Create your own fantasy warrior with a unique backstory, abilities, and destiny!">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="⚔️ Fantasy Character Creator">
+    <meta property="og:description" content="Create your fantasy warrior with unique backstory and abilities!">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://cousined1.github.io/fantasy-character-creator/og-image.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f4e4bc;
+            --dark-bg: #0a0a0f;
+            --parchment: #1a1612;
+            --parchment-light: #2a2420;
+            --blood: #8b0000;
+            --magic: #6b4ce6;
+            --magic-light: #9d7ef2;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: var(--dark-bg);
+            color: var(--gold-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(107, 76, 230, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 70%),
+                var(--dark-bg);
+        }
+
+        .bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            margin-bottom: 10px;
+            letter-spacing: 0.1em;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--magic-light);
+            font-style: italic;
+        }
+
+        /* Quiz card */
+        .quiz-card {
+            background: linear-gradient(145deg, var(--parchment) 0%, var(--parchment-light) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 
+                0 0 40px rgba(212, 175, 55, 0.1),
+                inset 0 0 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* Progress */
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--magic));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Question */
+        .question {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--magic-light);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: var(--gold-light);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 6px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold);
+            transform: translateX(5px);
+        }
+
+        .option-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1.05rem;
+        }
+
+        /* Start screen */
+        .start-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .start-screen p {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            color: var(--gold-light);
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            padding: 15px 40px;
+            border: 2px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            color: var(--dark-bg);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-secondary {
+            font-size: 0.9rem;
+            padding: 10px 25px;
+            border-color: var(--magic);
+            color: var(--magic-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--magic);
+            color: white;
+            box-shadow: 0 0 20px rgba(107, 76, 230, 0.4);
+        }
+
+        /* Results */
+        .result {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, rgba(26, 22, 18, 0.95) 0%, rgba(42, 36, 32, 0.95) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .result-card::before,
+        .result-card::after {
+            content: '⚔';
+            position: absolute;
+            top: 15px;
+            font-size: 1.5rem;
+            color: var(--gold);
+            opacity: 0.5;
+        }
+
+        .result-card::before { left: 15px; }
+        .result-card::after { right: 15px; }
+
+        .character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .character-title {
+            text-align: center;
+            color: var(--magic-light);
+            font-style: italic;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .character-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .character-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--magic-light);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 8px;
+        }
+
+        .section-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--gold-light);
+        }
+
+        .ability {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(107, 76, 230, 0.2);
+            padding: 5px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        /* Result actions */
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        /* Book promo */
+        .book-promo {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+            text-align: center;
+        }
+
+        .book-promo p {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            color: var(--gold-light);
+        }
+
+        .book-links {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .book-link {
+            font-size: 0.85rem;
+            color: var(--magic-light);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--magic-light);
+            transition: all 0.3s ease;
+        }
+
+        .book-link:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 20px;
+            color: rgba(244, 228, 188, 0.5);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .quiz-card { padding: 20px; }
+            .question-text { font-size: 1.2rem; }
+            .character-name { font-size: 1.4rem; }
+            .result-actions { flex-direction: column; }
+            .result-actions .btn { width: 100%; }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    
+    <div class="container">
+        <header>
+            <h1>⚔️ FRealm</h1>
+            <p class="subtitle">Fantasy Character Creator</p>
+        </header>
+
+        <main class="quiz-card">
+            <!-- Start Screen -->
+            <div class="start-screen" id="startScreen">
+                <p>Answer 7 questions to discover your fantasy warrior identity. Get your epic name, tragic backstory, unique ability, and destined enemy!</p>
+                <button class="btn" onclick="startQuiz()">Begin Creation</button>
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-container" id="progress" style="display: none;">
+                <div class="progress-text">
+                    <span>Question <span id="currentQ">1</span> of <span id="totalQ">7</span></span>
+                    <span id="progressPercent">14%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 14%;"></div>
+                </div>
+            </div>
+
+            <!-- Questions -->
+            <div id="questionsContainer"></div>
+
+            <!-- Result -->
+            <div class="result" id="result">
+                <div class="result-card">
+                    <h2 class="character-name" id="charName"></h2>
+                    <p class="character-title" id="charTitle"></p>
+                    
+                    <div class="character-section">
+                        <p class="section-label">📜 Your Backstory</p>
+                        <p class="section-content" id="charBackstory"></p>
+                    </div>
+                    
+                    <div class="character-section">
+                        <p class="section-label">✨ Special Ability</p>
+                        <p class="section-content">
+                            <span id="charAbility"></span>
+                            <span class="ability" id="charAbilityName"></span>
+                        </p>
+                    </div>
+                    
+                    <div class="character-section">
+                        <p class="section-label">🏰 Home Kingdom</p>
+                        <p class="section-content" id="charKingdom"></p>
+                    </div>
+                    
+                    <div class="character-section">
+                        <p class="section-label">😈 Your Destined Enemy</p>
+                        <p class="section-content" id="charEnemy"></p>
+                    </div>
+                    
+                    <div class="character-section">
+                        <p class="section-label">📖 Your Destiny</p>
+                        <p class="section-content" id="charDestiny"></p>
+                    </div>
+
+                    <div class="result-actions">
+                        <button class="btn btn-secondary" onclick="shareResult()">🐦 Share</button>
+                        <button class="btn btn-secondary" onclick="generateNew()">🔄 New Character</button>
+                    </div>
+
+                    <div class="book-promo">
+                        <p>Love your character? Explore the FRealm in Edward Brooks' books:</p>
+                        <div class="book-links">
+                            <a href="https://www.amazon.com/dp/B0DFR7XW2G" target="_blank" class="book-link">Imani: The Warrior Nun</a>
+                            <a href="https://www.amazon.com/dp/B0DHCSJ2LY" target="_blank" class="book-link">Amara: The Enchantress</a>
+                            <a href="https://www.amazon.com/dp/B0DJ3FQJDB" target="_blank" class="book-link">Wendy: The Chosen Empress</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Part of the <a href="https://www.amazon.com/author/edwardbrooks">Edward Brooks</a> Fantasy Universe</p>
+        </footer>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "What tragedy forged your warrior's heart?",
+                icon: "💔",
+                options: [
+                    { text: "Lost my family to dark sorcery", value: "sorcery" },
+                    { text: "Betrayed by someone I trusted", value: "betrayal" },
+                    { text: "Watched my village burn", value: "destruction" },
+                    { text: "Cursed with a dark power", value: "curse" },
+                    { text: "Swore an oath of vengeance", value: "oath" }
+                ]
+            },
+            {
+                text: "What weapon calls to your warrior's soul?",
+                icon: "⚔️",
+                options: [
+                    { text: "Twin blades that dance like moonlight", value: "swords" },
+                    { text: "A legendary bow of ancient wood", value: "bow" },
+                    { text: "A war hammer that shatters mountains", value: "hammer" },
+                    { text: "Magic-infused staff", value: "staff" },
+                    { text: "A spear that never misses its mark", value: "spear" }
+                ]
+            },
+            {
+                text: "Where does your warrior's strength come from?",
+                icon: "💪",
+                options: [
+                    { text: "The ancient spirits of my ancestors", value: "spirits" },
+                    { text: "A magical artifact I carry", value: "artifact" },
+                    { text: "Years of brutal training", value: "training" },
+                    { text: "The blessing of a dying mentor", value: "blessing" },
+                    { text: "Pure fury and determination", value: "fury" }
+                ]
+            },
+            {
+                text: "What value does your warrior hold most dear?",
+                icon: "💎",
+                options: [
+                    { text: "Honor above all else", value: "honor" },
+                    { text: "Protecting the innocent", value: "protection" },
+                    { text: "Ultimate power", value: "power" },
+                    { text: "Loyalty to my comrades", value: "loyalty" },
+                    { text: "Breaking free from destiny", value: "freedom" }
+                ]
+            },
+            {
+                text: "What animal guides your warrior's path?",
+                icon: "🐺",
+                options: [
+                    { text: "A fierce wolf", value: "wolf" },
+                    { text: "A majestic eagle", value: "eagle" },
+                    { text: "A cunning fox", value: "fox" },
+                    { text: "A powerful bear", value: "bear" },
+                    { text: "A mysterious raven", value: "raven" }
+                ]
+            },
+            {
+                text: "What is your warrior's greatest fear?",
+                icon: "😨",
+                options: [
+                    { text: "Failing those who depend on me", value: "failure" },
+                    { text: "Losing control of my power", value: "powerloss" },
+                    { text: "Being abandoned again", value: "abandonment" },
+                    { text: "My enemy achieving their goals", value: "enemywin" },
+                    { text: "Forgetting who I truly am", value: "identity" }
+                ]
+            },
+            {
+                text: "What drives your warrior forward?",
+                icon: "🔥",
+                options: [
+                    { text: "Vengeance against my foes", value: "vengeance" },
+                    { text: "Protecting the realm", value: "realm" },
+                    { text: "Finding redemption", value: "redemption" },
+                    { text: "Proving my worth", value: "proof" },
+                    { text: "The hope of a brighter tomorrow", value: "hope" }
+                ]
+            }
+        ];
+
+        const names = {
+            prefixes: ["Kira", "Vael", "Thorne", "Seraph", "Raven", "Ash", "Storm", "Nova", "Drake", "Lyra", "Zephyr", "Onyx", "Blaze", "Frost", "Shadow"],
+            suffixes: ["mora", "ius", "wyn", "ix", "ira", "is", "ath", "on", "ara", "ius", "eos", "ora", "aris", "ix", "yas"]
+        };
+
+        const titles = [
+            "of the Ashenvale",
+            "the Unbroken",
+            "Shadowhunter",
+            "Last of the Line",
+            "the Vengeful",
+            "of the Silver Moon",
+            "the Reckoning",
+            "of the Crimson Dawn",
+            "the Unyielding",
+            "Fate's Champion"
+        ];
+
+        const backstories = {
+            sorcery: "Your village was consumed by dark magic when you were young. The sorcerers who attacked left nothing but ashes. You were the only survivor, found wandering the ruins by a wandering sage who taught you to harness your innate magical talents.",
+            betrayal: "Your closest friend sold your family to the enemy for power. You watched as they took everything. Now you fight alone, trusting no one, your blades sharpened by the taste of betrayal.",
+            destruction: "The warlord's army burned your home to the ground. You escaped through the sewers, carrying only your mother's dagger. Every scar on your body is a reminder of that night.",
+            curse: "A dying witch cursed you with powers you never asked for. The dark magic courses through your veins, a constant temptation between light and shadow.",
+            oath: "On your dying father's grave, you swore an oath to destroy the evil that took him. That oath has become your reason for living, your driving force."
+        };
+
+        const abilities = {
+            swords: { name: "Blade Dance", desc: "Strike with the grace of flowing water, multiple enemies fall before your twin blades" },
+            bow: { name: "Eagle Eye", desc: "Every arrow finds its mark, even in complete darkness" },
+            hammer: { name: "Mountain Shatter", desc: "Unleash devastating blows that can crack stone and bone alike" },
+            staff: { name: "Arcane Surge", desc: "Channel raw magical energy through your staff" },
+            spear: { name: "Perfect Thrust", desc: "Your spear never misses, piercing through any defense" },
+            spirits: { name: "Ancestral Wrath", desc: "The spirits of your ancestors fight beside you" },
+            artifact: { name: "Artifact Power", desc: "Your artifact amplifies your strength beyond mortal limits" },
+            training: { name: "Mastery", desc: "Years of training have made you a weapon beyond compare" },
+            blessing: { name: "Mentor's Gift", desc: "Your mentor's final blessing grants you supernatural speed" },
+            fury: { name: "Berserker Rage", desc: "In battle, you become unstoppable, fueled by pure rage" }
+        };
+
+        const kingdoms = [
+            "The Silvervale Mountains, where the moon never sets",
+            "The Frozen Wastes of the North",
+            "The Emerald Forests, hidden from the world",
+            "The Desert Kingdoms of the South",
+            "The Coastal Citadel of Stormhaven",
+            "The Ancient City of Valdris",
+            "The Mystic Isles beyond the sea",
+            "The Underground Realms of the Dwarves"
+        ];
+
+        const enemies = [
+            "The Shadow Council, who seek eternal darkness",
+            "A corrupt king who murders his own people",
+            "The Dragon Lords who demand tribute in blood",
+            "An ancient lich seeking to conquer the world",
+            "Your own brother, twisted by dark magic",
+            "The Order of the False Light",
+            "A demon prince escaped from the underworld",
+            "The Merchant Lords who enslave the weak"
+        ];
+
+        const destinies = [
+            "You will unite the fractured kingdoms against the coming darkness",
+            "Your final battle will determine the fate of the realm",
+            "You will confront your enemy and discover a shocking truth",
+            "Your sacrifice will inspire generations of warriors",
+            "You will find redemption through your final quest",
+            "Your love will be both your strength and your weakness",
+            "You will become legend, spoken of for a thousand years",
+            "You will break the cycle of violence that haunts your bloodline"
+        ];
+
+        let answers = [];
+        let currentQuestion = 0;
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('progress').style.display = 'block';
+            showQuestion(0);
+        }
+
+        function showQuestion(index) {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            const q = questions[index];
+            const div = document.createElement('div');
+            div.className = 'question active';
+            div.innerHTML = `
+                <p class="question-number">${q.icon} Question ${index + 1}</p>
+                <p class="question-text">${q.text}</p>
+                <div class="options">
+                    ${q.options.map((opt, i) => `
+                        <div class="option" onclick="selectOption(${index}, '${opt.value}')">
+                            <span class="option-icon">${String.fromCharCode(65 + i)}</span>
+                            <span class="option-text">${opt.text}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            container.appendChild(div);
+            
+            updateProgress(index);
+        }
+
+        function selectOption(index, value) {
+            answers[index] = value;
+            
+            if (index < questions.length - 1) {
+                showQuestion(index + 1);
+            } else {
+                showResult();
+            }
+        }
+
+        function updateProgress(index) {
+            const percent = Math.round(((index + 1) / questions.length) * 100);
+            document.getElementById('currentQ').textContent = index + 1;
+            document.getElementById('totalQ').textContent = questions.length;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function generateNew() {
+            answers = [];
+            currentQuestion = 0;
+            document.getElementById('result').classList.remove('active');
+            document.getElementById('progress').style.display = 'block';
+            showQuestion(0);
+        }
+
+        function showResult() {
+            document.getElementById('progress').style.display = 'none';
+            document.getElementById('questionsContainer').innerHTML = '';
+            
+            // Generate character
+            const prefix = names.prefixes[Math.floor(Math.random() * names.prefixes.length)];
+            const suffix = names.suffixes[Math.floor(Math.random() * names.suffixes.length)];
+            const title = titles[Math.floor(Math.random() * titles.length)];
+            
+            const weaponAnswer = answers[1] || 'swords';
+            const ability = abilities[weaponAnswer];
+            
+            document.getElementById('charName').textContent = prefix + suffix;
+            document.getElementById('charTitle').textContent = title;
+            document.getElementById('charBackstory').textContent = backstories[answers[0] || 'sorcery'];
+            document.getElementById('charAbility').textContent = ability.desc;
+            document.getElementById('charAbilityName').innerHTML = `<span class="ability">✨ ${ability.name}</span>`;
+            document.getElementById('charKingdom').textContent = kingdoms[Math.floor(Math.random() * kingdoms.length)];
+            document.getElementById('charEnemy').textContent = enemies[Math.floor(Math.random() * enemies.length)];
+            document.getElementById('charDestiny').textContent = destinies[Math.floor(Math.random() * destinies.length)];
+            
+            document.getElementById('result').classList.add('active');
+        }
+
+        function shareResult() {
+            const name = document.getElementById('charName').textContent;
+            const title = document.getElementById('charTitle').textContent;
+            const text = `⚔️ My fantasy warrior is "${name} ${title}"! 
+
+Create your own FRealm character:
+https://cousined1.github.io/fantasy-character-creator/
+
+#Fantasy #CharacterCreator #Imani #EdwardBrooks`;
+            
+            window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
